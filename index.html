@@ -1161,7 +1161,7 @@ async function unlockTemplates(){
     const res=await fetch(SHEET_API_URL,{
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({act:'login',pw:pw})
+      body:JSON.stringify({act:'login',pw:pw,ref:(typeof refStored==='function'?refStored():'')})
     });
     const data=await res.json();
     if(data.ok){
