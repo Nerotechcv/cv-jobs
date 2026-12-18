@@ -100,7 +100,9 @@ input[dir=ltr]{text-align:left}
       <div class="st"><b id="sM">0</b><span>هذا الشهر</span></div>
       <div class="st"><b id="sU">0</b><span>استخدمها الزبائن</span></div>
     </div>
+    <input id="q" placeholder="🔍 ابحث بالاسم أو كلمة المرور" style="margin-top:12px">
     <div class="list" id="list"></div>
+    <button class="btn w g" id="more" hidden></button>
     <button class="btn w g" id="refresh">🔄 تحديث</button>
   </section>
 
@@ -141,16 +143,25 @@ function showApp(name){
   const link=SITE+'/?a='+A.a;$('myLink').textContent=link;
   $('waLink').href='https://wa.me/?text='+encodeURIComponent('سوِّ سيرتك الذاتية الاحترافية خلال دقائق، وابحث عن وظيفتك القادمة بضغطة زر:\n'+link);
 }
+let ALL=[],SHOWN=10;
+const PAGE=10;
 function paint(list){
-  list=(list||[]).slice().reverse();
+  list=(list||[]).slice().reverse();ALL=list;SHOWN=PAGE;
   const ym=new Date().toISOString().slice(0,7);
   $('sT').textContent=list.length;
   $('sM').textContent=list.filter(r=>String(r[0]).slice(0,7)===ym).length;
   $('sU').textContent=list.filter(r=>/^نعم/.test(r[4])).length;
-  $('list').innerHTML=list.length?list.map(r=>{const used=/^نعم/.test(r[4]);
+  draw();
+}
+function draw(){
+  const q=($('q').value||'').trim().toLowerCase();
+  const list=q?ALL.filter(r=>(String(r[1])+' '+r[2]+' '+r[3]).toLowerCase().includes(q)):ALL;
+  const view=list.slice(0,SHOWN),left=list.length-view.length;
+  $('more').hidden=left<=0;$('more').textContent='عرض المزيد ('+left+' متبقٍ)';
+  $('list').innerHTML=view.length?view.map(r=>{const used=/^نعم/.test(r[4]);
     return `<div class="it"><div><div class="n">${esc(r[2]||r[3]||'—')}</div><div class="s">${esc(r[0])}${r[3]&&r[2]?' · '+esc(r[3]):''}</div></div>
     <div style="text-align:left"><div class="p">${esc(r[1])}</div><span class="tag ${used?'y':'n'}">${used?'دخل الموقع':'لم يدخل بعد'}</span></div></div>`}).join('')
-   :'<div class="empty">لا توجد مبيعات بعد. أنشئ أول كلمة مرور من الأعلى.</div>';
+   :'<div class="empty">'+(q?'لا توجد نتائج لهذا البحث.':'لا توجد مبيعات بعد. أنشئ أول كلمة مرور من الأعلى.')+'</div>';
 }
 async function load(){
   const b=$('refresh');b.disabled=true;b.textContent='جارٍ التحديث...';
@@ -160,7 +171,7 @@ async function load(){
   }catch(_){if(!$('app').hidden)alert('تعذّر الاتصال، تحقق من الإنترنت وحاول مرة أخرى.')}
   b.disabled=false;b.textContent='🔄 تحديث';
 }
-function resetForm(){['ar','en','ph'].forEach(i=>$(i).value='');$('pw').textContent='';$('bm').value='';$('mkMsg').textContent='';$('res').hidden=true;$('frm').hidden=false;$('list').innerHTML='';['sT','sM','sU'].forEach(i=>$(i).textContent='0')}
+function resetForm(){['ar','en','ph'].forEach(i=>$(i).value='');$('pw').textContent='';$('bm').value='';$('mkMsg').textContent='';$('res').hidden=true;$('frm').hidden=false;$('list').innerHTML='';$('q').value='';$('more').hidden=true;ALL=[];['sT','sM','sU'].forEach(i=>$(i).textContent='0')}
 function logout(msg){resetForm();localStorage.removeItem('agent_auth');A=null;$('app').hidden=true;$('loginBox').hidden=false;$('logout').hidden=true;$('hiName').textContent='';
   $('loginMsg').className='msg er';$('loginMsg').textContent=msg||'';}
 
@@ -194,6 +205,8 @@ $('again').onclick=()=>{resetForm();load();$('ar').focus()};
 $('cpMsg').onclick=e=>copy($('bm').value,e.currentTarget);
 $('cpLink').onclick=e=>copy($('myLink').textContent,e.currentTarget);
 $('refresh').onclick=load;
+$('more').onclick=()=>{SHOWN+=PAGE;draw()};
+$('q').addEventListener('input',()=>{SHOWN=PAGE;draw()});
 
 // تعبئة الكود من الرابط ‎agent.html?a=alfahd
 const qa=new URLSearchParams(location.search).get('a');if(qa)$('code').value=qa;
