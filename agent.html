@@ -160,7 +160,8 @@ async function load(){
   }catch(_){if(!$('app').hidden)alert('تعذّر الاتصال، تحقق من الإنترنت وحاول مرة أخرى.')}
   b.disabled=false;b.textContent='🔄 تحديث';
 }
-function logout(msg){localStorage.removeItem('agent_auth');A=null;$('app').hidden=true;$('loginBox').hidden=false;$('logout').hidden=true;$('hiName').textContent='';
+function resetForm(){['ar','en','ph'].forEach(i=>$(i).value='');$('pw').textContent='';$('bm').value='';$('mkMsg').textContent='';$('res').hidden=true;$('frm').hidden=false;$('list').innerHTML='';['sT','sM','sU'].forEach(i=>$(i).textContent='0')}
+function logout(msg){resetForm();localStorage.removeItem('agent_auth');A=null;$('app').hidden=true;$('loginBox').hidden=false;$('logout').hidden=true;$('hiName').textContent='';
   $('loginMsg').className='msg er';$('loginMsg').textContent=msg||'';}
 
 $('loginBtn').onclick=async()=>{
@@ -169,7 +170,7 @@ $('loginBtn').onclick=async()=>{
   const b=$('loginBtn');b.disabled=true;b.textContent='جارٍ التحقق...';$('loginMsg').textContent='';
   A={a,key};
   try{const d=await api({act:'agent_list'});
-    if(d.ok){localStorage.setItem('agent_auth',JSON.stringify(A));showApp(d.name);paint(d.list)}
+    if(d.ok){resetForm();localStorage.setItem('agent_auth',JSON.stringify(A));showApp(d.name);paint(d.list)}
     else{A=null;$('loginMsg').className='msg er';$('loginMsg').textContent=ERR[d.err]||'تعذّر الدخول.'}
   }catch(_){A=null;$('loginMsg').className='msg er';$('loginMsg').textContent='تعذّر الاتصال، حاول مرة أخرى.'}
   b.disabled=false;b.textContent='دخول';
@@ -189,7 +190,7 @@ $('mk').onclick=async()=>{
   }catch(_){$('mkMsg').className='msg er';$('mkMsg').textContent='تعذّر الاتصال، حاول مرة أخرى.'}
   b.disabled=false;b.textContent='إنشاء كلمة المرور';
 };
-$('again').onclick=()=>{['ar','en','ph'].forEach(i=>$(i).value='');$('res').hidden=true;$('frm').hidden=false;$('ar').focus()};
+$('again').onclick=()=>{resetForm();load();$('ar').focus()};
 $('cpMsg').onclick=e=>copy($('bm').value,e.currentTarget);
 $('cpLink').onclick=e=>copy($('myLink').textContent,e.currentTarget);
 $('refresh').onclick=load;
